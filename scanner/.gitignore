@@ -1,0 +1,18 @@
+# Windows compiled files
+*.exe
+*.dll
+*.obj
+
+# Temporary build files
+*.o
+*.a
+*.so
+
+# Debug files
+*.pdb
+*.ilk
+*.log
+
+# Editor temporary files
+*.tmp
+*~
