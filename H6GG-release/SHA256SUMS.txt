@@ -1,3 +1,4 @@
-38b5d0870b73c691f7a93e007fd42bb19532c22bbd9fc0c0c52a79d7d01ccc50  H6GG.dylib
-8e6aadf2c7f4b981de827d1ebb929e0cf19d082eef948846a8d7cbd50db1d79c  H6GG.plist
-bc69794cba64b2e270fe4a3e389be9cf76089e1c7e5fa52e16da655ba4d368ce  com.test.h6gg_8.0.0_iphoneos-arm.deb
+fa82ae39bdd7219dd1e39e0fd78bd436beb74465d83deddb696dd278b1bae841  /mnt/d/桌面/H5GG-Revamped/H6GG-release/H6GG.dylib
+8e6aadf2c7f4b981de827d1ebb929e0cf19d082eef948846a8d7cbd50db1d79c  /mnt/d/桌面/H5GG-Revamped/H6GG-release/H6GG.plist
+8c2dc5780e458038aef72262e6aee4f809cc8e58475e92ddc758d9db6db349d0  /mnt/d/桌面/H5GG-Revamped/H6GG-release/com.test.h6gg_8.0.0_iphoneos-arm.deb
+
