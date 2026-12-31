@@ -898,6 +898,19 @@ function onClickSearchNumber()
     });
 }
 
+async function onClickUnknownSearch()
+{
+    var type = $("#unknownSearchType").val();
+    await h5gg.searchUnknown(type, $("input#range_min").val(), $("input#range_max").val());
+    await onClickRefreshResults(true);
+}
+
+async function onClickSearchChange()
+{
+    await h5gg.searchChange($("#changeSearchType").val());
+    await onClickRefreshResults(true);
+}
+
 function onClickSearchNearby()
 {
     console.log('FUNC onClickSearchNearby');
@@ -1655,6 +1668,12 @@ async function viewerPage(dir) {
 <button onclick="onClickSearchNumber()">搜索数值</button>
 <button onclick="onClickSearchNearby()">邻近搜索</button>
 <br/>
+<select id="unknownSearchType" style="width:75px"><option>I32</option><option>U32</option><option>I8</option><option>U8</option><option>I16</option><option>U16</option><option>I64</option><option>U64</option><option>F32</option><option>F64</option></select>
+<button onclick="onClickUnknownSearch()">未知值初搜</button>
+<br/>
+<select id="changeSearchType" style="width:75px"><option value="Unchanged">未变化</option><option value="Changed">已变化</option><option value="Increased">变大</option><option value="Decreased">变小</option></select>
+<button onclick="onClickSearchChange()">按变化筛选</button>
+<br/>
 <button onclick="onClickClearResults()">清除</button>
 <button onclick="onClickEditAll()">全改</button>
 <button onclick="onClickRefreshResults()">刷新</button>
@@ -1679,7 +1698,7 @@ async function viewerPage(dir) {
 </div>
 邻近范围:<input id="nearby_range" style="width:78px"  value="0x100"/>
 <br/>
-浮点误差:<input id="float_tolerance" style="width:78px" value="0.0"/>
+浮点模糊容差:<input id="float_tolerance" style="width:78px" value="0.0"/>
 <br/>
 <div style="display:flex;align-items:center;padding:2px 4px;margin-top:2px">
     <span style="font-size:11px;font-weight:bold;margin-right:4px;color:#3393EF">Hex</span>
@@ -1822,3 +1841,4 @@ async function viewerPage(dir) {
 
 </body>
 </html>
+
