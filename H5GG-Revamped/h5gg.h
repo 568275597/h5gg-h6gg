@@ -46,6 +46,7 @@ JSExportAs(getResults, -(nullable NSArray<NSDictionary<NSString*,NSString*>*>*)g
 -(void)clearResults;
 
 JSExportAs(searchChange, -(void)searchChange:(NSString*)type);
+JSExportAs(searchUnknown, -(void)searchUnknown:(NSString*)type param2:(NSString*)memoryFrom param3:(NSString*)memoryTo);
 
 -(nullable NSArray<NSDictionary<NSString*,NSString*>*>*)getLocalScripts;
 JSExportAs(pickScriptFile, -(void)pickScriptFile:(JSValue*)callback withTypes:(nullable JSValue*)types);
@@ -147,3 +148,4 @@ JSExportAs(makeTweak, -(NSString*)makeTweak:(NSString*)icon with:(NSString*)html
 NS_ASSUME_NONNULL_END
 
 #endif /* h5gg_h */
+
