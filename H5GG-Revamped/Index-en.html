@@ -184,18 +184,6 @@ button:active {
     border-radius:3px;
     white-space:nowrap;
 }
-.change-filter-row {
-    display:flex;
-    align-items:center;
-    gap:3px;
-    margin:6px 0 3px;
-}
-.change-filter-row select {
-    height:23px;
-    min-width:0;
-    flex:1;
-    font-size:11px;
-}
 .mainControls {
     max-height:calc(100vh - 38px);
     overflow-y:auto;
@@ -342,13 +330,32 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     display:none;
     text-align: center;
     background-color: var(--popup-bg);
-    width:200px;
-    height:150px;
+    width:220px;
+    min-height:150px;
+    height:auto;
+    box-sizing:border-box;
     position:absolute;
-    left:-100px; top:50px;
+    left:-110px; top:50px;
     border:1px solid var(--border-light);
     border-radius: 5px;
-    padding: 10px;
+    padding: 8px;
+}
+
+#popup_search_edit #datavalue {
+    box-sizing:border-box;
+    height:28px;
+    margin:2px 0 4px;
+    text-align:center;
+}
+.search-filter-actions {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+    margin:4px 0 6px;
+}
+.search-filter-actions button {
+    width:100%; min-width:0; height:25px; margin:0; padding:0 2px;
+    border-radius:3px; font-size:11px; white-space:nowrap;
 }
     
 #popup_progress {
@@ -790,7 +797,7 @@ function showPopView(name, action, type, value)
     $("#popup_search_edit").show();
     $("#popup_search_edit").find("B#titleBar").html(name);
     $("#popup_search_edit").find("button#action").html(name);
-    $("#popup_search_edit").find("button#unknownAction").toggle(name == "Search Number");
+    $("#searchFilters").css("display", name == "Search Number" ? "grid" : "none");
     
     if(type) {
         $("table#datatype td").each(function(){
@@ -805,7 +812,7 @@ function showPopView(name, action, type, value)
         $("input#datavalue").val(value);
     }
     
-    $("input#datavalue").focus();
+    if(name != "Search Number" && name != "Nearby Search") $("input#datavalue").focus();
     
     $("#popup_search_edit").find("button#action").unbind("click").click(function(){
         var type = $("table#datatype td.selected").text();
@@ -829,20 +836,10 @@ function showPopView(name, action, type, value)
         $("#popup_search_edit").hide();
     });
 
-    $("#popup_search_edit").find("button#unknownAction").unbind("click").click(async function(){
-        var type = $("table#datatype td.selected").text();
-        $("#popup_search_edit").hide();
-        $("#popup_progress").show();
-        await h5gg.searchUnknown(h5ggType(type), $("input#range_min").val(), $("input#range_max").val());
-        await onClickRefreshResults(true);
-        $("#popup_progress").hide();
-        $("#maskview").hide();
-    });
-    
     $("table#datatype td").unbind("click").click(function(){
         $("table#datatype td").removeClass("selected");
         $(this).addClass("selected");
-        $("input#datavalue").focus();
+        if(name != "Search Number" && name != "Nearby Search") $("input#datavalue").focus();
     });
 }
 
@@ -947,10 +944,18 @@ function onClickSearchNumber()
     });
 }
 
-async function onClickSearchChange()
+async function onClickSearchFilter(filterType)
 {
-    await h5gg.searchChange($("#changeSearchType").val());
+    var type = h5ggType($("table#datatype td.selected").text());
+    $("#popup_search_edit").hide();
+    $("#popup_progress").show();
+    if(filterType == "Unknown")
+        await h5gg.searchUnknown(type, $("input#range_min").val(), $("input#range_max").val());
+    else
+        await h5gg.searchChange(filterType);
     await onClickRefreshResults(true);
+    $("#popup_progress").hide();
+    $("#maskview").hide();
 }
 
 function onClickSearchNearby()
@@ -1732,10 +1737,6 @@ MemEnd:<input id="range_max" style="width:80px;padding-left:0"  value="0x2000000
     <button onclick="openHistoryPanel()">History</button>
     <button onclick="openMemoryViewer()">Memory View</button>
 </div>
-<div class="change-filter-row">
-    <select id="changeSearchType"><option value="Unchanged">Unchanged</option><option value="Changed">Changed</option><option value="Increased">Increased</option><option value="Decreased">Decreased</option></select>
-    <button onclick="onClickSearchChange()" style="height:23px;font-size:11px;padding:0 5px;margin:1px">Filter</button>
-</div>
 <div style="display:flex;align-items:center;padding:2px 0">
     <select id="autorunSelect" onchange="setAutorun()" style="flex:1;font-size:10px;margin:2px 4px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
         <option value="">-- Auto-run --</option>
@@ -1814,10 +1815,15 @@ FloatTolerance:<input id="float_tolerance" style="width:50px" value="0.0"/>
 </center>
 <br/>
 <input type="text" id="datavalue" style="width:100%; border:none" placeholder="Number" />
+<div id="searchFilters" class="search-filter-actions" style="display:none">
+    <button onclick="onClickSearchFilter('Unknown')">Unknown</button>
+    <button onclick="onClickSearchFilter('Increased')">Increased</button>
+    <button onclick="onClickSearchFilter('Decreased')">Decreased</button>
+    <button onclick="onClickSearchFilter('Changed')">Changed</button>
+    <button onclick="onClickSearchFilter('Unchanged')">Unchanged</button>
+</div>
 <hr/>
 <button id="cancel">Cancel</button>
-&nbsp;&nbsp;&nbsp;
-<button id="unknownAction" style="display:none">Unknown</button>
 &nbsp;&nbsp;&nbsp;
 <button id="action">Search</button>
 </div>
