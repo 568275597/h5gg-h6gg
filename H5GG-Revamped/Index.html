@@ -196,6 +196,16 @@ button:active {
     flex:1;
     font-size:11px;
 }
+.mainControls {
+    max-height:calc(100vh - 38px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:6px;
+}
+.mainControls::-webkit-scrollbar { width:4px; }
+.mainControls::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border-radius:3px; }
+.mainControls::-webkit-scrollbar-track { background:var(--scrollbar-bg); }
 
 input[type=radio]  {
     width:16px;
