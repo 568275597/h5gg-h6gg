@@ -263,7 +263,7 @@ FloatMenu* initFloatMenu(UIWindow* win)
 {
     //创建自适应尺寸的悬浮菜单并居中
     CGFloat menuWidth = MIN(450, MAX(280, win.frame.size.width - 24));
-    CGFloat menuHeight = MIN(620, MAX(360, win.frame.size.height * 0.72));
+    CGFloat menuHeight = MIN(820, MAX(360, win.frame.size.height * 0.9));
     CGRect MenuRect = CGRectMake(0, 0, menuWidth, menuHeight);
     MenuRect.origin.x = (win.frame.size.width-MenuRect.size.width)/2;
     MenuRect.origin.y = (win.frame.size.height-MenuRect.size.height)/2;
@@ -646,3 +646,4 @@ static void __attribute__((constructor)) _init_()
         
     }
 }
+
