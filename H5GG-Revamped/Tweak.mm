@@ -59,6 +59,23 @@ static UIWindow *H6GGCurrentKeyWindow(void)
         if(window.isKeyWindow) return window;
     return nil;
 }
+static BOOL H6GGIsAllowedTestBundle(NSString *bundleIdentifier)
+{
+    if([bundleIdentifier isEqualToString:@"com.test.h5gg"]) return YES;
+
+    NSString *prefix = @"com.tencent.xin";
+    if(![bundleIdentifier hasPrefix:prefix]) return NO;
+    NSString *suffix = [bundleIdentifier substringFromIndex:prefix.length];
+    if(suffix.length == 0 || (suffix.length > 1 && [suffix hasPrefix:@"0"])) return NO;
+
+    for(NSUInteger i = 0; i < suffix.length; i++) {
+        unichar c = [suffix characterAtIndex:i];
+        if(c < '0' || c > '9') return NO;
+    }
+
+    NSInteger number = suffix.integerValue;
+    return number >= 1 && number <= 10000;
+}
 #include "globalview/globalview.h"
 #include "globalview/ContextHostManager.h"
 
@@ -570,7 +587,7 @@ static void __attribute__((constructor)) _init_()
         g_standalone_runmode = true;
 
     
-    if([app_package isEqualToString:@"com.test.h5gg"])
+    if(H6GGIsAllowedTestBundle(app_package))
         g_testapp_runmode = true;
     
     if([[NSString stringWithUTF8String:di.dli_fname] hasSuffix:@".dylib"])
