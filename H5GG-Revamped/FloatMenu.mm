@@ -94,7 +94,7 @@ static NSString* _bridgeSource() {
         "});"
         "};"
         "var methods=["
-        "'searchNumber','searchNearby','getValue','setValue',"
+        "'searchNumber','searchNearby','searchUnknown','getValue','setValue',"
         "'editAll','getResults','getResultsCount','clearResults',"
         "'getLocalScripts','pickScriptFile','getRangesList',"
         "'getProcList','setTargetProc','loadPlugin','makeTweak',"
@@ -378,6 +378,7 @@ static NSString* _bridgeSource() {
         map = @{
             @"searchNumber":     @"searchNumber:param2:param3:param4:",
             @"searchNearby":     @"searchNearby:param2:param3:",
+            @"searchUnknown":    @"searchUnknown:param2:param3:",
             @"getValue":         @"getValue:param2:",
             @"setValue":         @"setValue:param2:param3:",
             @"editAll":          @"editAll:param3:",
@@ -521,3 +522,4 @@ static NSString* _bridgeSource() {
 }
 
 @end
+
