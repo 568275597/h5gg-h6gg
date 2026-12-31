@@ -898,6 +898,19 @@ function onClickSearchNumber()
     });
 }
 
+async function onClickUnknownSearch()
+{
+    var type = $("#unknownSearchType").val();
+    await h5gg.searchUnknown(type, $("input#range_min").val(), $("input#range_max").val());
+    await onClickRefreshResults(true);
+}
+
+async function onClickSearchChange()
+{
+    await h5gg.searchChange($("#changeSearchType").val());
+    await onClickRefreshResults(true);
+}
+
 function onClickSearchNearby()
 {
     console.log('FUNC onClickSearchNearby');
@@ -1655,6 +1668,12 @@ MemEnd:<input id="range_max" style="width:80px;padding-left:0"  value="0x2000000
 <button onclick="onClickSearchNumber()">Search</button>
 <button onclick="onClickSearchNearby()">NearbySearch</button>
 <br/>
+<select id="unknownSearchType" style="width:75px"><option>I32</option><option>U32</option><option>I8</option><option>U8</option><option>I16</option><option>U16</option><option>I64</option><option>U64</option><option>F32</option><option>F64</option></select>
+<button onclick="onClickUnknownSearch()">Unknown initial scan</button>
+<br/>
+<select id="changeSearchType" style="width:75px"><option value="Unchanged">Unchanged</option><option value="Changed">Changed</option><option value="Increased">Increased</option><option value="Decreased">Decreased</option></select>
+<button onclick="onClickSearchChange()">Filter by change</button>
+<br/>
 <button onclick="onClickClearResults()">Clear</button>
 <button onclick="onClickEditAll()">EditAll</button>
 <button onclick="onClickRefreshResults()">Refresh</button>
@@ -1822,3 +1841,4 @@ Select Target
 
 </body>
 </html>
+
