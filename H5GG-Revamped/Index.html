@@ -169,6 +169,34 @@ button:active {
     transform: translateY(2px);
 }
 
+.main-control-row {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:2px;
+    margin:3px 0;
+}
+.main-control-row button {
+    height:23px;
+    font-size:10px;
+    padding:0 4px;
+    margin:1px;
+    border-radius:3px;
+    white-space:nowrap;
+}
+.change-filter-row {
+    display:flex;
+    align-items:center;
+    gap:3px;
+    margin:6px 0 3px;
+}
+.change-filter-row select {
+    height:23px;
+    min-width:0;
+    flex:1;
+    font-size:11px;
+}
+
 input[type=radio]  {
     width:16px;
     height:16px;
@@ -752,6 +780,7 @@ function showPopView(name, action, type, value)
     $("#popup_search_edit").show();
     $("#popup_search_edit").find("B#titleBar").html(name);
     $("#popup_search_edit").find("button#action").html(name);
+    $("#popup_search_edit").find("button#unknownAction").toggle(name == "搜索数值");
     
     if(type) {
         $("table#datatype td").each(function(){
@@ -788,6 +817,16 @@ function showPopView(name, action, type, value)
     $("#popup_search_edit").find("button#cancel").unbind("click").click(function(){
         $("#maskview").hide();
         $("#popup_search_edit").hide();
+    });
+
+    $("#popup_search_edit").find("button#unknownAction").unbind("click").click(async function(){
+        var type = $("table#datatype td.selected").text();
+        $("#popup_search_edit").hide();
+        $("#popup_progress").show();
+        await h5gg.searchUnknown(h5ggType(type), $("input#range_min").val(), $("input#range_max").val());
+        await onClickRefreshResults(true);
+        $("#popup_progress").hide();
+        $("#maskview").hide();
     });
     
     $("table#datatype td").unbind("click").click(function(){
@@ -896,13 +935,6 @@ function onClickSearchNumber()
         await h5gg.addSearchHistory(value, h5ggType(type), await h5gg.getResultsCount());
         await onClickRefreshResults(true);
     });
-}
-
-async function onClickUnknownSearch()
-{
-    var type = $("#unknownSearchType").val();
-    await h5gg.searchUnknown(type, $("input#range_min").val(), $("input#range_max").val());
-    await onClickRefreshResults(true);
 }
 
 async function onClickSearchChange()
@@ -1657,7 +1689,7 @@ async function viewerPage(dir) {
 <table id="bodyView" width="100%" style="table-layout:fixed;height: calc(100% - 22px) ;">
 <tr>
 <td style="vertical-align:top;width:130px;border-right:solid 2px var(--result-border);padding:4px;">
-<div>
+<div class="mainControls">
 搜索下限:<input id="range_min" style="width:80px;padding-left:0" value="0x00000000" />
 <br/>
 搜索上限:<input id="range_max" style="width:80px;padding-left:0"  value="0x200000000" />
@@ -1665,31 +1697,35 @@ async function viewerPage(dir) {
 <label><input type=radio name="numtype" value="signed" checked />有符号</label>
 <label><input type=radio name="numtype" value="unsigned" />无符号</label>
 <br/>
-<button onclick="onClickSearchNumber()">搜索数值</button>
-<button onclick="onClickSearchNearby()">邻近搜索</button>
-<br/>
-<select id="unknownSearchType" style="width:75px"><option>I32</option><option>U32</option><option>I8</option><option>U8</option><option>I16</option><option>U16</option><option>I64</option><option>U64</option><option>F32</option><option>F64</option></select>
-<button onclick="onClickUnknownSearch()">未知值初搜</button>
-<br/>
-<select id="changeSearchType" style="width:75px"><option value="Unchanged">未变化</option><option value="Changed">已变化</option><option value="Increased">变大</option><option value="Decreased">变小</option></select>
-<button onclick="onClickSearchChange()">按变化筛选</button>
-<br/>
-<button onclick="onClickClearResults()">清除</button>
-<button onclick="onClickEditAll()">全改</button>
-<button onclick="onClickRefreshResults()">刷新</button>
-<br/>
-<button onclick="onShowLoadScript(true)">加载脚本</button>
-<button onclick="onClickMakeTweak()">制作插件</button>
-<button onclick="openBookmarksPanel()">书签</button>
-<button onclick="openFreezePanel()">冻结</button>
-<br/>
-<button onclick="openScriptEditor()">脚本</button>
-<button onclick="openOffsetCalc()">偏移</button>
-<button onclick="openPointerChain()">指针</button>
-<button onclick="openDumpPanel()">导出</button>
-<button onclick="openHistoryPanel()">历史</button>
-<button onclick="openMemoryViewer()">Viewer</button>
-<br/>
+<div class="main-control-row">
+    <button onclick="onClickSearchNumber()">搜索数值</button>
+    <button onclick="onClickSearchNearby()">邻近搜索</button>
+</div>
+<div class="main-control-row">
+    <button onclick="onClickClearResults()">清除</button>
+    <button onclick="onClickEditAll()">全改</button>
+    <button onclick="onClickRefreshResults()">刷新</button>
+</div>
+<div class="main-control-row">
+    <button onclick="onShowLoadScript(true)">加载脚本</button>
+    <button onclick="onClickMakeTweak()">制作插件</button>
+</div>
+<div class="main-control-row">
+    <button onclick="openFreezePanel()">冻结</button>
+    <button onclick="openBookmarksPanel()">书签</button>
+</div>
+<div class="main-control-row">
+    <button onclick="openScriptEditor()">脚本</button>
+    <button onclick="openOffsetCalc()">偏移</button>
+    <button onclick="openPointerChain()">指针</button>
+    <button onclick="openDumpPanel()">导出</button>
+    <button onclick="openHistoryPanel()">历史</button>
+    <button onclick="openMemoryViewer()">Viewer</button>
+</div>
+<div class="change-filter-row">
+    <select id="changeSearchType"><option value="Unchanged">未变化</option><option value="Changed">已变化</option><option value="Increased">变大</option><option value="Decreased">变小</option></select>
+    <button onclick="onClickSearchChange()" style="height:23px;font-size:11px;padding:0 5px;margin:1px">筛选</button>
+</div>
 <div style="display:flex;align-items:center;padding:2px 0">
     <select id="autorunSelect" onchange="setAutorun()" style="flex:1;font-size:10px;margin:2px 4px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
         <option value="">-- 自动运行 --</option>
@@ -1770,6 +1806,8 @@ async function viewerPage(dir) {
 <input type="text" id="datavalue" style="width:100%; border:none" placeholder="数值" />
 <hr/>
 <button id="cancel">取消</button>
+&nbsp;&nbsp;&nbsp;
+<button id="unknownAction" style="display:none">未知数值</button>
 &nbsp;&nbsp;&nbsp;
 <button id="action">搜索数值</button>
 </div>
