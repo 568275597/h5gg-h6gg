@@ -11,7 +11,7 @@ This release includes:
 - `com.test.h6gg_8.0.0_iphoneos-arm.deb`
 - `SHA256SUMS.txt`
 
-The floating button finds the key window from the foreground `UIWindowScene` and waits until a usable window exists. The menu panel adapts to screen dimensions and the bilingual UI is scaled to 1.3. The Chinese menu now includes unknown-value initial scans and the unchanged, changed, increased, and decreased refinement filters. Unknown scans sample evenly when the candidate count exceeds 250,000; later filters apply to the sampled set. The package must still be confirmed on the authorized iOS test devices.
+The floating button finds the key window from the foreground `UIWindowScene` and waits until a usable window exists. The menu panel adapts to screen dimensions, uses up to 90% of screen height, and scrolls the controls when needed. The bilingual UI is scaled to 1.3. The Search Number dialog includes an Unknown Value action alongside Cancel and Search. Chinese change filters are shown below the main controls as 未变化, 已变化, 变大, and 变小. Unknown scans sample evenly when the candidate count exceeds 250,000; later filters apply to the sampled set. The package must still be confirmed on the authorized iOS test devices.
 
 Build from `H5GG-Revamped` with `THEOS=/path/to/theos make package`.
 ## Search modes
