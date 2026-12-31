@@ -111,6 +111,7 @@ public:
     void SetFloatTolerance(float d);
 
     void JJScanMemory(AddrRange range, void* target, int type);
+    bool JJScanUnknownMemory(AddrRange range, int type, size_t maxResults);
     void JJScanHexMemory(AddrRange range, const char* hexStr);
     void JJNearBySearch(size_t range, void *target, int type);
     vector<pair<uint64_t, uint64_t>> JJFindPointers(uint64_t targetAddr, AddrRange range);
@@ -127,3 +128,4 @@ public:
 };
 
 #endif /* JJ_Header_h */
+
