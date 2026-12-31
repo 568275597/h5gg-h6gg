@@ -132,6 +132,38 @@ NSString* makeDYLIB(NSString* iconfile, NSString* htmlfile);
     self.firstSearchDone = YES;
 }
 
+-(void)searchUnknown:(NSString*)type param2:(NSString*)memoryFrom param3:(NSString*)memoryTo {
+    int jjtype = [self ggtype2jjtype:type];
+    if(jjtype <= 0 || jjtype >= JJ_Search_Type_Max || ![memoryFrom hasPrefix:@"0x"] || ![memoryTo hasPrefix:@"0x"]) {
+        [floatH5 alert:Localized(@"未知值初搜参数无效，请检查数据类型和搜索范围")];
+        return;
+    }
+    char *startEnd = NULL;
+    uint64_t start = strtoull(memoryFrom.UTF8String, &startEnd, 16);
+    if(!startEnd || *startEnd) {
+        [floatH5 alert:Localized(@"内存搜索范围格式错误")];
+        return;
+    }
+    uint64_t end = strtoull(memoryTo.UTF8String, &startEnd, 16);
+    if(!startEnd || *startEnd || end <= start) {
+        [floatH5 alert:Localized(@"搜索上限必须大于搜索下限")];
+        return;
+    }
+
+    [self clearResults];
+    BOOL sampled = NO;
+    try {
+        sampled = _engine->JJScanUnknownMemory({start, end}, jjtype, 250000);
+    } catch(std::bad_alloc) {
+        [floatH5 alert:Localized(@"错误:内存不足!")];
+        return;
+    }
+    _firstSearchDone = YES;
+    _lastSearchType = type;
+    if(_engine->getResultsCount() == 0) [floatH5 alert:Localized(@"指定范围内没有可扫描的可写内存")];
+    if(sampled) [floatH5 alert:Localized(@"候选地址过多，已均匀抽样保留最多 250000 条；后续变化筛选基于这些候选地址")];
+}
+
 -(long)getResultsCount {
     return _engine->getResultsCount();
 }
@@ -935,3 +967,4 @@ NSString* makeDYLIB(NSString* iconfile, NSString* htmlfile);
 }
 
 @end
+
