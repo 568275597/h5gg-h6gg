@@ -169,6 +169,34 @@ button:active {
     transform: translateY(2px);
 }
 
+.main-control-row {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:2px;
+    margin:3px 0;
+}
+.main-control-row button {
+    height:23px;
+    font-size:10px;
+    padding:0 4px;
+    margin:1px;
+    border-radius:3px;
+    white-space:nowrap;
+}
+.change-filter-row {
+    display:flex;
+    align-items:center;
+    gap:3px;
+    margin:6px 0 3px;
+}
+.change-filter-row select {
+    height:23px;
+    min-width:0;
+    flex:1;
+    font-size:11px;
+}
+
 input[type=radio]  {
     width:16px;
     height:16px;
@@ -752,6 +780,7 @@ function showPopView(name, action, type, value)
     $("#popup_search_edit").show();
     $("#popup_search_edit").find("B#titleBar").html(name);
     $("#popup_search_edit").find("button#action").html(name);
+    $("#popup_search_edit").find("button#unknownAction").toggle(name == "Search Number");
     
     if(type) {
         $("table#datatype td").each(function(){
@@ -788,6 +817,16 @@ function showPopView(name, action, type, value)
     $("#popup_search_edit").find("button#cancel").unbind("click").click(function(){
         $("#maskview").hide();
         $("#popup_search_edit").hide();
+    });
+
+    $("#popup_search_edit").find("button#unknownAction").unbind("click").click(async function(){
+        var type = $("table#datatype td.selected").text();
+        $("#popup_search_edit").hide();
+        $("#popup_progress").show();
+        await h5gg.searchUnknown(h5ggType(type), $("input#range_min").val(), $("input#range_max").val());
+        await onClickRefreshResults(true);
+        $("#popup_progress").hide();
+        $("#maskview").hide();
     });
     
     $("table#datatype td").unbind("click").click(function(){
@@ -896,13 +935,6 @@ function onClickSearchNumber()
         await h5gg.addSearchHistory(value, h5ggType(type), await h5gg.getResultsCount());
         await onClickRefreshResults(true);
     });
-}
-
-async function onClickUnknownSearch()
-{
-    var type = $("#unknownSearchType").val();
-    await h5gg.searchUnknown(type, $("input#range_min").val(), $("input#range_max").val());
-    await onClickRefreshResults(true);
 }
 
 async function onClickSearchChange()
@@ -1657,7 +1689,7 @@ async function viewerPage(dir) {
 <table id="bodyView" width="100%" style="table-layout:fixed;height: calc(100% - 22px) ;">
 <tr>
 <td style="vertical-align:top;width:135px;border-right:solid 2px var(--result-border);padding:4px;">
-<div>
+<div class="mainControls">
 MemStart:<input id="range_min" style="width:76px;padding-left:0" value="0x00000000" />
 <br/>
 MemEnd:<input id="range_max" style="width:80px;padding-left:0"  value="0x200000000" />
@@ -1665,31 +1697,35 @@ MemEnd:<input id="range_max" style="width:80px;padding-left:0"  value="0x2000000
 <label><input type=radio name="numtype" value="signed" checked />Signed</label>
 <label><input type=radio name="numtype" value="unsigned" />UnSigned</label>
 <br/>
-<button onclick="onClickSearchNumber()">Search</button>
-<button onclick="onClickSearchNearby()">NearbySearch</button>
-<br/>
-<select id="unknownSearchType" style="width:75px"><option>I32</option><option>U32</option><option>I8</option><option>U8</option><option>I16</option><option>U16</option><option>I64</option><option>U64</option><option>F32</option><option>F64</option></select>
-<button onclick="onClickUnknownSearch()">Unknown initial scan</button>
-<br/>
-<select id="changeSearchType" style="width:75px"><option value="Unchanged">Unchanged</option><option value="Changed">Changed</option><option value="Increased">Increased</option><option value="Decreased">Decreased</option></select>
-<button onclick="onClickSearchChange()">Filter by change</button>
-<br/>
-<button onclick="onClickClearResults()">Clear</button>
-<button onclick="onClickEditAll()">EditAll</button>
-<button onclick="onClickRefreshResults()">Refresh</button>
-<br/>
-<button onclick="onShowLoadScript(true)">&nbsp;Scripts&nbsp;</button>
-<button onclick="onClickMakeTweak()">&nbsp;MakeTweak&nbsp;</button>
-<button onclick="openBookmarksPanel()">&nbsp;Bookmarks&nbsp;</button>
-<button onclick="openFreezePanel()">&nbsp;Freeze&nbsp;</button>
-<br/>
-<button onclick="openScriptEditor()">Scripts</button>
-<button onclick="openOffsetCalc()">Calc</button>
-<button onclick="openPointerChain()">Ptr</button>
-<button onclick="openDumpPanel()">Dump</button>
-<button onclick="openHistoryPanel()">Hist</button>
-<button onclick="openMemoryViewer()">Viewer</button>
-<br/>
+<div class="main-control-row">
+    <button onclick="onClickSearchNumber()">Search Number</button>
+    <button onclick="onClickSearchNearby()">Search Nearby</button>
+</div>
+<div class="main-control-row">
+    <button onclick="onClickClearResults()">Clear</button>
+    <button onclick="onClickEditAll()">Edit All</button>
+    <button onclick="onClickRefreshResults()">Refresh</button>
+</div>
+<div class="main-control-row">
+    <button onclick="onShowLoadScript(true)">Load Script</button>
+    <button onclick="onClickMakeTweak()">Make Plugin</button>
+</div>
+<div class="main-control-row">
+    <button onclick="openFreezePanel()">Freeze</button>
+    <button onclick="openBookmarksPanel()">Bookmarks</button>
+</div>
+<div class="main-control-row">
+    <button onclick="openScriptEditor()">Script Editor</button>
+    <button onclick="openOffsetCalc()">Calculator</button>
+    <button onclick="openPointerChain()">Pointer</button>
+    <button onclick="openDumpPanel()">Export</button>
+    <button onclick="openHistoryPanel()">History</button>
+    <button onclick="openMemoryViewer()">Memory View</button>
+</div>
+<div class="change-filter-row">
+    <select id="changeSearchType"><option value="Unchanged">Unchanged</option><option value="Changed">Changed</option><option value="Increased">Increased</option><option value="Decreased">Decreased</option></select>
+    <button onclick="onClickSearchChange()" style="height:23px;font-size:11px;padding:0 5px;margin:1px">Filter</button>
+</div>
 <div style="display:flex;align-items:center;padding:2px 0">
     <select id="autorunSelect" onchange="setAutorun()" style="flex:1;font-size:10px;margin:2px 4px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
         <option value="">-- Auto-run --</option>
@@ -1770,6 +1806,8 @@ FloatTolerance:<input id="float_tolerance" style="width:50px" value="0.0"/>
 <input type="text" id="datavalue" style="width:100%; border:none" placeholder="Number" />
 <hr/>
 <button id="cancel">Cancel</button>
+&nbsp;&nbsp;&nbsp;
+<button id="unknownAction" style="display:none">Unknown</button>
 &nbsp;&nbsp;&nbsp;
 <button id="action">Search</button>
 </div>
