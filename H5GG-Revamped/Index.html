@@ -321,7 +321,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
 
 .popup_container {
     position:absolute;
-    z-index: 1000;
+    z-index: 9999;
     left:50%;
     top:0;
 }
@@ -375,7 +375,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
-    z-index: 2000;
+    z-index: 10000;
 }
     
 #popup_loadscripts {
@@ -389,6 +389,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
+    z-index: 10000;
 }
 
 #popup_proclist {
@@ -402,6 +403,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
+    z-index: 10000;
 }
 
 #popup_proclist button {
@@ -413,6 +415,56 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     color: var(--text-color);
     text-align: left;
     background-color: #00000005;
+}
+
+.aux-tools {
+    margin:5px 0 3px;
+    padding:4px;
+    border:1px solid var(--result-border);
+    border-radius:4px;
+    background:var(--popup-bg);
+}
+.aux-tools-title {
+    font-size:10px;
+    font-weight:bold;
+    margin:0 0 3px;
+}
+.aux-row {
+    display:flex;
+    align-items:center;
+    gap:3px;
+    margin:3px 0;
+}
+.aux-row label, .aux-row .aux-label {
+    font-size:10px;
+    white-space:nowrap;
+}
+.aux-row input, .aux-row select {
+    box-sizing:border-box;
+    min-width:0;
+    flex:1;
+    height:22px;
+    padding:1px 3px;
+    font-size:10px;
+}
+.aux-row button {
+    height:22px;
+    margin:0;
+    padding:0 4px;
+    font-size:10px;
+}
+.aux-sort-buttons {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:2px;
+}
+.aux-sort-buttons button {
+    min-width:0;
+    height:21px;
+    margin:0;
+    padding:0 3px;
+    font-size:10px;
+    white-space:nowrap;
 }
 
 table.datatype {
@@ -447,7 +499,7 @@ table.datatype {
     height: 100%;
     filter: alpha(opacity=60);
     background-color: #777;
-    z-index: 1;
+    z-index: 9998;
     opacity:0.5;
 }
 
@@ -1512,7 +1564,7 @@ async function loadAutorunList() {
     if(!sel) return;
     var saved = localStorage.getItem('h5gg_autorun') || '';
     var list = await h5gg.listScripts();
-    sel.innerHTML = '<option value="">-- 自动运行 --</option>';
+    sel.innerHTML = '<option value="">不自动运行</option>';
     for(var i=0;i<list.length;i++) {
         var opt = document.createElement('option');
         opt.value = list[i];
@@ -1626,23 +1678,23 @@ function openMemoryViewer() {
     var html = '<div id="viewerOverlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999" onclick="closeOverlay(\'viewerOverlay\')">';
     html += '<div style="position:absolute;top:5%;left:3%;width:94%;height:90%;background:var(--bg-color,#fff);border-radius:8px;overflow:hidden;display:flex;flex-direction:column" onclick="event.stopPropagation()">';
     html += '<div style="padding:8px;font-size:14px;font-weight:bold;border-bottom:1px solid var(--border-color,#ccc);display:flex;justify-content:space-between;align-items:center;flex-shrink:0">';
-    html += '<span>Memory Viewer</span>';
+    html += '<span>内存查看</span>';
     html += '<span onclick="closeOverlay(\'viewerOverlay\')" style="cursor:pointer;font-size:18px">&times;</span>';
     html += '</div>';
 
     html += '<div style="display:flex;padding:6px 8px;border-bottom:1px solid var(--border-color,#eee);align-items:center;flex-shrink:0">';
-    html += '<span style="font-size:12px;margin-right:4px">Address:</span>';
+    html += '<span style="font-size:12px;margin-right:4px">地址:</span>';
     html += '<input id="viewerAddr" type="text" value="'+gViewerAddr+'" style="flex:1;padding:4px;font-family:monospace;font-size:12px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">';
-    html += '<button onclick="viewerGo()" style="margin-left:4px;padding:4px 8px;font-size:12px">Go</button>';
+    html += '<button onclick="viewerGo()" style="margin-left:4px;padding:4px 8px;font-size:12px">跳转</button>';
     html += '</div>';
 
     html += '<div style="display:flex;padding:2px 8px;border-bottom:1px solid var(--border-color,#eee);flex-shrink:0">';
-    html += '<button onclick="viewerPage(-1)" style="flex:1;font-size:11px;padding:4px;margin:2px">-Page</button>';
+    html += '<button onclick="viewerPage(-1)" style="flex:1;font-size:11px;padding:4px;margin:2px">上一页</button>';
     html += '<button onclick="viewerStep(-16)" style="flex:1;font-size:11px;padding:4px;margin:2px">-16</button>';
     html += '<button onclick="viewerStep(-1)" style="flex:1;font-size:11px;padding:4px;margin:2px">-1</button>';
     html += '<button onclick="viewerStep(1)" style="flex:1;font-size:11px;padding:4px;margin:2px">+1</button>';
     html += '<button onclick="viewerStep(16)" style="flex:1;font-size:11px;padding:4px;margin:2px">+16</button>';
-    html += '<button onclick="viewerPage(1)" style="flex:1;font-size:11px;padding:4px;margin:2px">+Page</button>';
+    html += '<button onclick="viewerPage(1)" style="flex:1;font-size:11px;padding:4px;margin:2px">下一页</button>';
     html += '</div>';
 
     html += '<div id="viewerDump" class="scrollbar" style="flex:1;overflow-y:auto;padding:8px;font-family:monospace;font-size:10px;line-height:1.6;white-space:pre"></div>';
@@ -1669,7 +1721,7 @@ async function viewerRefresh() {
 
     var addr = parseInt(gViewerAddr, 16);
     var hex = await h5gg.readBytes(gViewerAddr, 256);
-    if(!hex) { dump.textContent = 'Failed to read memory'; return; }
+    if(!hex) { dump.textContent = '读取内存失败'; return; }
 
     var lines = hex.split('\n');
     var out = '';
@@ -1741,40 +1793,46 @@ async function viewerPage(dir) {
     <button onclick="openPointerChain()">指针</button>
     <button onclick="openDumpPanel()">导出</button>
     <button onclick="openHistoryPanel()">历史</button>
-    <button onclick="openMemoryViewer()">Viewer</button>
+    <button onclick="openMemoryViewer()">内存查看</button>
 </div>
-<div style="display:flex;align-items:center;padding:2px 0">
-    <select id="autorunSelect" onchange="setAutorun()" style="flex:1;font-size:10px;margin:2px 4px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
-        <option value="">-- 自动运行 --</option>
-    </select>
-    <button onclick="openSettings()" style="height:24px;font-size:11px;padding:2px 6px">设置</button>
+<div class="aux-tools">
+    <div class="aux-tools-title">更多工具</div>
+    <div class="aux-row">
+        <label for="autorunSelect">自动运行</label>
+        <select id="autorunSelect" onchange="setAutorun()"><option value="">不自动运行</option></select>
+        <button onclick="openSettings()">设置</button>
+    </div>
+    <div class="aux-row">
+        <label for="nearby_range">邻近范围</label>
+        <input id="nearby_range" value="0x100" />
+    </div>
+    <div class="aux-row">
+        <label for="float_tolerance">浮点模糊容差</label>
+        <input id="float_tolerance" value="0.0" />
+    </div>
+    <div class="aux-row">
+        <label for="hexInput">十六进制</label>
+        <input id="hexInput" type="text" placeholder="90 00 E0 AF" />
+        <button onclick="doHexSearch()">搜索</button>
+    </div>
+    <div class="aux-row">
+        <label for="tolInput">筛选容差</label>
+        <input id="tolInput" type="text" value="0" placeholder="0.0" />
+        <button onclick="applyTolerance()">设置</button>
+    </div>
+    <div class="aux-row">
+        <label for="filterInput">结果筛选</label>
+        <input id="filterInput" type="text" placeholder="输入关键字或数值" oninput="filterResults()" />
+        <span id="filterCount" style="font-size:9px;color:#888;min-width:16px"></span>
+    </div>
+    <p id="results_count" style="display:none">共找到<span>0</span>条结果</p>
+    <div class="aux-sort-buttons">
+        <button onclick="sortResults('addr')">地址↑</button>
+        <button onclick="sortResults('addrD')">地址↓</button>
+        <button onclick="sortResults('val')">数值↑</button>
+        <button onclick="sortResults('valD')">数值↓</button>
+    </div>
 </div>
-邻近范围:<input id="nearby_range" style="width:78px"  value="0x100"/>
-<br/>
-浮点模糊容差:<input id="float_tolerance" style="width:78px" value="0.0"/>
-<br/>
-<div style="display:flex;align-items:center;padding:2px 4px;margin-top:2px">
-    <span style="font-size:11px;font-weight:bold;margin-right:4px;color:#3393EF">Hex</span>
-    <input id="hexInput" type="text" placeholder="90 00 E0 AF" style="flex:1;height:26px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
-    <button onclick="doHexSearch()" style="height:26px;font-size:11px;padding:2px 6px;margin-left:4px">Search</button>
-</div>
-<div style="display:flex;align-items:center;padding:2px 4px">
-    <span style="font-size:11px;margin-right:4px;color:#888">容差</span>
-    <input id="tolInput" type="text" value="0" placeholder="0.0" style="width:50px;height:24px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px;margin-right:4px">
-    <button onclick="applyTolerance()" style="height:24px;font-size:11px;padding:2px 6px">设置</button>
-</div>
-<div style="display:flex;align-items:center;padding:2px 4px;margin-top:2px">
-    <span style="font-size:11px;font-weight:bold;margin-right:4px;color:#888">Filter</span>
-    <input id="filterInput" type="text" placeholder="filter results..." style="flex:1;height:24px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px" oninput="filterResults()">
-    <span id="filterCount" style="font-size:10px;color:#888;margin-left:4px;min-width:20px"></span>
-</div>
-<br/>
-<hr class="control-separator"/>
-<p id="results_count" style="display:none">共找到<span>0</span>条结果</p>
-<button onclick="sortResults('addr')" style="font-size:10px;padding:1px 4px;margin:0 2px">Addr</button>
-<button onclick="sortResults('addrD')" style="font-size:10px;padding:1px 4px;margin:0 2px">Addr↓</button>
-<button onclick="sortResults('val')" style="font-size:10px;padding:1px 4px;margin:0 2px">Val</button>
-<button onclick="sortResults('valD')" style="font-size:10px;padding:1px 4px;margin:0 2px">Val↓</button>
 </div>
 </td>
 <td style="vertical-align:top;">
