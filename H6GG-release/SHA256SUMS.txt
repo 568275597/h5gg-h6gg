@@ -1,4 +1,4 @@
-8b44edc13bcfea92fd08374f889d34e26b56958029c79ee095ebae18007b51ac  H6GG.dylib
+c8b4767d7ab20b935980eabb56cd48b03f4537b1e22ac9dc2439b59ee1ac2131  H6GG.dylib
 8e6aadf2c7f4b981de827d1ebb929e0cf19d082eef948846a8d7cbd50db1d79c  H6GG.plist
-f1b99aed8f4cb6d9aac967052c8b7ff5763de285775112c529e9c8600c853c05  com.test.h6gg_8.0.0_iphoneos-arm.deb
+4d1d66b353856e71454afc97fee3fc18b1b12054118f7db1aa3e2d6b06cad393  com.test.h6gg_8.0.0_iphoneos-arm.deb
 
