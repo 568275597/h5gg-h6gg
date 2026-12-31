@@ -16,5 +16,5 @@ The floating button finds the key window from the foreground `UIWindowScene` and
 Build from `H5GG-Revamped` with `THEOS=/path/to/theos make package`.
 ## Search modes
 
-The Search Number dialog exposes exact-value search and an Unknown Value initial scan using the selected numeric type. The main panel shows nearby search beside Search Number and groups the remaining buttons by task. If the selected memory range contains more than 250,000 aligned candidates, the scan keeps a uniformly spaced sample capped at 250,000 and reports that to the user. Change filters then refine that initial candidate set.
+The Search Number dialog exposes exact-value search, unknown-value initial scans, and the change filters 未变化, 已变化, 变大, and 变小. All five actions sit below the numeric value field without a dialog scrollbar. Auxiliary controls and result sorting are grouped together with Chinese labels. HTML overlays use a shared high stacking layer; native JavaScript dialogs temporarily suspend the floating menu's front timer so they remain visible above it. If the selected memory range contains more than 250,000 aligned candidates, the scan keeps a uniformly spaced sample capped at 250,000 and reports that to the user. Change filters then refine that initial candidate set.
 
