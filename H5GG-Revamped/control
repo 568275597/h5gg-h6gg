@@ -1,9 +1,9 @@
-Package: com.test.h5gg
-Name: H5GG
+Package: com.test.h6gg
+Name: H6GG
 Depends: mobilesubstrate
 Version: 8.0.0
 Architecture: iphoneos-arm
-Description: an iOS cheat engine for JavaScript APIs & Html5 UI. Discord https://discord.gg/FAs4MH7HMc
+Description: H6GG authorized test-host memory scanner and JavaScript interface.
 Maintainer: @CrazyMind90
-Author: H5GG
+Author: H6GG
 Section: Tweaks

@@ -40,13 +40,8 @@ NSString* makeDYLIB(NSString* iconfile, NSString* htmlfile);
     if (self = [super init]) {
         _firstSearchDone = NO;
 
-        if(g_standalone_runmode) {
-            _targetpid = 0;
-            _targetport = MACH_PORT_NULL;
-        } else {
-            _targetpid = getpid();
-            _targetport = mach_task_self();
-        }
+        _targetpid = getpid();
+        _targetport = mach_task_self();
 
         _engine = new JJMemoryEngine(_targetport);
         _frozenValues = [NSMutableDictionary dictionary];
@@ -90,26 +85,13 @@ NSString* makeDYLIB(NSString* iconfile, NSString* htmlfile);
 }
 
 -(BOOL)setTargetProc:(pid_t)pid {
-    if(pid == _targetpid && _targetport != MACH_PORT_NULL)
-        return YES;
-
+    if(pid != getpid()) return NO;
     if(_targetport != MACH_PORT_NULL && _targetport != mach_task_self())
         mach_port_deallocate(mach_task_self(), _targetport);
-
-    _targetpid = 0;
-    _targetport = MACH_PORT_NULL;
+    _targetpid = getpid();
+    _targetport = mach_task_self();
     [self clearResults];
-
-    task_port_t targetTask = 0;
-    kern_return_t ret = task_for_pid(mach_task_self(), pid, &targetTask);
-    NSLog(@"task_for_pid=%d %d %d %s!", pid, ret, targetTask, mach_error_string(ret));
-    if(ret == KERN_SUCCESS) {
-        _targetpid = pid;
-        _targetport = targetTask;
-        return YES;
-    }
-
-    return NO;
+    return YES;
 }
 
 -(void)setFloatTolerance:(NSString*)value {

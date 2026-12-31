@@ -30,6 +30,35 @@ bool g_commonapp_runmode = false;
 bool g_systemapp_runmode = false;
 bool g_standalone_runmode = false;
 
+static UIWindow *H6GGCurrentKeyWindow(void)
+{
+    UIApplication *application = UIApplication.sharedApplication;
+    if(!application) return nil;
+
+    if(@available(iOS 13.0, *)) {
+        for(NSUInteger pass = 0; pass < 2; pass++) {
+            for(UIScene *scene in application.connectedScenes) {
+                if(![scene isKindOfClass:[UIWindowScene class]]) continue;
+                BOOL isActive = scene.activationState == UISceneActivationStateForegroundActive;
+                BOOL isInactive = scene.activationState == UISceneActivationStateForegroundInactive;
+                if((pass == 0 && !isActive) || (pass == 1 && !isInactive)) continue;
+
+                UIWindow *fallbackWindow = nil;
+                for(UIWindow *window in ((UIWindowScene *)scene).windows) {
+                    if(window.isKeyWindow) return window;
+                    if(!fallbackWindow && !window.hidden && window.alpha > 0)
+                        fallbackWindow = window;
+                }
+                if(fallbackWindow) return fallbackWindow;
+            }
+        }
+    }
+
+    if(application.keyWindow) return application.keyWindow;
+    for(UIWindow *window in application.windows)
+        if(window.isKeyWindow) return window;
+    return nil;
+}
 #include "globalview/globalview.h"
 #include "globalview/ContextHostManager.h"
 
@@ -388,7 +417,8 @@ void showFloatWindowContinue(bool show)
          });
     } else {
         [floatWindow setHidden:YES]; //floatWindow可能已经成为keyWindow, hidden之后系统会指定新的keyWindow
-        [UIApplication.sharedApplication.keyWindow addSubview:floatBtn]; //floatWindow hidden之后再调用否则图标闪烁
+        UIWindow *keyWindow = H6GGCurrentKeyWindow();
+        if(keyWindow) [keyWindow addSubview:floatBtn]; //floatWindow hidden之后再调用否则图标闪烁
         //floatBtn.keepFront = YES;
     }
 }
@@ -435,7 +465,8 @@ void showFloatWindow(bool show)
 void initFloatButton(void (^callback)(void))
 {
     //获取窗口
-    UIWindow *window = [UIApplication sharedApplication].keyWindow;
+    UIWindow *window = H6GGCurrentKeyWindow();
+    if(!window) return;
     
     //创建悬浮按钮
     floatBtn = [[FloatButton alloc] init];
@@ -463,7 +494,7 @@ void initload()
 {
     if(g_standalone_runmode)
     {
-        appWindow = UIApplication.sharedApplication.keyWindow;
+        appWindow = H6GGCurrentKeyWindow();
     }
     
     NSString* app_package = [[NSBundle mainBundle] bundleIdentifier];
@@ -503,7 +534,7 @@ static void* thread_running(void* arg)
     dispatch_async(dispatch_get_main_queue(), ^{
         __block NSTimer* timer = [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer*t){
             
-            if(UIApplication.sharedApplication && UIApplication.sharedApplication.keyWindow) {
+            if(H6GGCurrentKeyWindow()) {
                 [timer invalidate];
                 initload();
             }
@@ -548,7 +579,7 @@ static void __attribute__((constructor)) _init_()
     if([app_path containsString:@"/var/"]||[app_path containsString:@"/Application/"])
         g_commonapp_runmode = true;
     
-    if(g_testapp_runmode && g_dylib_runmode)
+    if(!g_testapp_runmode || !g_dylib_runmode)
         return;
     
     //判断是普通版还是跨进程版, 防止混用

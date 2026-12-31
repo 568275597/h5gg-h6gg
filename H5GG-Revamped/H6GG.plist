@@ -1,0 +1,7 @@
+{
+    Filter = {
+        Bundles = (
+            "com.test.h5gg"
+        );
+    };
+}
