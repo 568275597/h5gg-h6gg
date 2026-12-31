@@ -16,6 +16,9 @@ extern GVData* PGVSharedData;
 
 @interface FloatMenu () <WKScriptMessageHandler>
 @property (nonatomic, strong) NSMutableDictionary<NSString*, id>* actions;
+@property (atomic) BOOL nativeDialogVisible;
+- (void)_beginNativeDialog;
+- (void)_endNativeDialog;
 @end
 
 #pragma mark - FloatMenu implementation
@@ -55,7 +58,8 @@ extern GVData* PGVSharedData;
         __weak __typeof(self) weakSelf = self;
         self.frontTimer = [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer* t) {
             __strong __typeof(weakSelf) strongSelf = weakSelf;
-            [strongSelf.superview bringSubviewToFront:strongSelf];
+            if(strongSelf && !strongSelf.nativeDialogVisible)
+                [strongSelf.superview bringSubviewToFront:strongSelf];
         }];
 
         self.dragableRect = frame;
@@ -226,35 +230,37 @@ static NSString* _bridgeSource() {
 
 #pragma mark - Dialogs (native-side, used by Engine)
 
-- (void)alert:(NSString*)message {
+- (void)_beginNativeDialog {
+    self.nativeDialogVisible = YES;
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.superview sendSubviewToBack:self];
     });
-    [ModalShow alert:@"H5GG" message:message InWindow:self.window];
+}
+
+- (void)_endNativeDialog {
+    self.nativeDialogVisible = NO;
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.superview bringSubviewToFront:self];
     });
 }
 
+- (void)alert:(NSString*)message {
+    [self _beginNativeDialog];
+    [ModalShow alert:@"H5GG" message:message InWindow:self.window];
+    [self _endNativeDialog];
+}
+
 - (BOOL)confirm:(NSString*)message {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self.superview sendSubviewToBack:self];
-    });
+    [self _beginNativeDialog];
     BOOL result = [ModalShow confirm:message InWindow:self.window];
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self.superview bringSubviewToFront:self];
-    });
+    [self _endNativeDialog];
     return result;
 }
 
 - (NSString*)prompt:(NSString*)text defaultText:(NSString*)defaultText {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self.superview sendSubviewToBack:self];
-    });
+    [self _beginNativeDialog];
     NSString* result = [ModalShow prompt:text defaultText:defaultText InWindow:self.window];
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self.superview bringSubviewToFront:self];
-    });
+    [self _endNativeDialog];
     return result;
 }
 
