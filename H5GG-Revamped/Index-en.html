@@ -321,7 +321,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
 
 .popup_container {
     position:absolute;
-    z-index: 1000;
+    z-index: 9999;
     left:50%;
     top:0;
 }
@@ -369,7 +369,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
-    z-index: 2000;
+    z-index: 10000;
 }
     
 #popup_loadscripts {
@@ -383,6 +383,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
+    z-index: 10000;
 }
 
 #popup_proclist {
@@ -396,6 +397,7 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     border:1px solid var(--border-light);
     border-radius: 5px;
     padding: 10px;
+    z-index: 10000;
 }
 
 #popup_proclist button {
@@ -408,6 +410,23 @@ input[type=range]:focus::-webkit-slider-runnable-track {
     text-align: left;
     background-color: #00000005;
 }
+
+.aux-tools {
+    margin:5px 0 3px;
+    padding:4px;
+    border:1px solid var(--result-border);
+    border-radius:4px;
+    background:var(--popup-bg);
+}
+.aux-tools-title { font-size:10px; font-weight:bold; margin:0 0 3px; }
+.aux-row { display:flex; align-items:center; gap:3px; margin:3px 0; }
+.aux-row label, .aux-row .aux-label { font-size:10px; white-space:nowrap; }
+.aux-row input, .aux-row select {
+    box-sizing:border-box; min-width:0; flex:1; height:22px; padding:1px 3px; font-size:10px;
+}
+.aux-row button { height:22px; margin:0; padding:0 4px; font-size:10px; }
+.aux-sort-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
+.aux-sort-buttons button { min-width:0; height:21px; margin:0; padding:0 3px; font-size:10px; white-space:nowrap; }
 
 table.datatype {
     border: 1px solid red;
@@ -441,7 +460,7 @@ table.datatype {
     height: 100%;
     filter: alpha(opacity=60);
     background-color: #777;
-    z-index: 1;
+    z-index: 9998;
     opacity:0.5;
 }
 
@@ -1506,7 +1525,7 @@ async function loadAutorunList() {
     if(!sel) return;
     var saved = localStorage.getItem('h5gg_autorun') || '';
     var list = await h5gg.listScripts();
-    sel.innerHTML = '<option value="">-- Auto-run --</option>';
+    sel.innerHTML = '<option value="">Do not auto-run</option>';
     for(var i=0;i<list.length;i++) {
         var opt = document.createElement('option');
         opt.value = list[i];
@@ -1735,40 +1754,40 @@ MemEnd:<input id="range_max" style="width:80px;padding-left:0"  value="0x2000000
     <button onclick="openPointerChain()">Pointer</button>
     <button onclick="openDumpPanel()">Export</button>
     <button onclick="openHistoryPanel()">History</button>
-    <button onclick="openMemoryViewer()">Memory View</button>
+    <button onclick="openMemoryViewer()">Memory Viewer</button>
 </div>
-<div style="display:flex;align-items:center;padding:2px 0">
-    <select id="autorunSelect" onchange="setAutorun()" style="flex:1;font-size:10px;margin:2px 4px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
-        <option value="">-- Auto-run --</option>
-    </select>
-    <button onclick="openSettings()" style="height:24px;font-size:11px;padding:2px 6px">Settings</button>
+<div class="aux-tools">
+    <div class="aux-tools-title">More Tools</div>
+    <div class="aux-row">
+        <label for="autorunSelect">Auto-run</label>
+        <select id="autorunSelect" onchange="setAutorun()"><option value="">Do not auto-run</option></select>
+        <button onclick="openSettings()">Settings</button>
+    </div>
+    <div class="aux-row"><label for="nearby_range">Nearby range</label><input id="nearby_range" value="0x100" /></div>
+    <div class="aux-row"><label for="float_tolerance">Float tolerance</label><input id="float_tolerance" value="0.0" /></div>
+    <div class="aux-row">
+        <label for="hexInput">Hex</label>
+        <input id="hexInput" type="text" placeholder="90 00 E0 AF" />
+        <button onclick="doHexSearch()">Search</button>
+    </div>
+    <div class="aux-row">
+        <label for="tolInput">Filter tolerance</label>
+        <input id="tolInput" type="text" value="0" placeholder="0.0" />
+        <button onclick="applyTolerance()">Set</button>
+    </div>
+    <div class="aux-row">
+        <label for="filterInput">Filter results</label>
+        <input id="filterInput" type="text" placeholder="keyword or value" oninput="filterResults()" />
+        <span id="filterCount" style="font-size:9px;color:#888;min-width:16px"></span>
+    </div>
+    <p id="results_count" style="display:none">Results Count:<span>0</span></p>
+    <div class="aux-sort-buttons">
+        <button onclick="sortResults('addr')">Addr↑</button>
+        <button onclick="sortResults('addrD')">Addr↓</button>
+        <button onclick="sortResults('val')">Value↑</button>
+        <button onclick="sortResults('valD')">Value↓</button>
+    </div>
 </div>
-NearbyRange:<input id="nearby_range" style="width:55px"  value="0x100"/>
-<br/>
-FloatTolerance:<input id="float_tolerance" style="width:50px" value="0.0"/>
-<br/>
-<div style="display:flex;align-items:center;padding:2px 4px;margin-top:2px">
-    <span style="font-size:11px;font-weight:bold;margin-right:4px;color:#3393EF">Hex</span>
-    <input id="hexInput" type="text" placeholder="90 00 E0 AF" style="flex:1;height:26px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px">
-    <button onclick="doHexSearch()" style="height:26px;font-size:11px;padding:2px 6px;margin-left:4px">Search</button>
-</div>
-<div style="display:flex;align-items:center;padding:2px 4px">
-    <span style="font-size:11px;margin-right:4px;color:#888">Tolerance</span>
-    <input id="tolInput" type="text" value="0" placeholder="0.0" style="width:50px;height:24px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px;margin-right:4px">
-    <button onclick="applyTolerance()" style="height:24px;font-size:11px;padding:2px 6px">Set</button>
-</div>
-<div style="display:flex;align-items:center;padding:2px 4px;margin-top:2px">
-    <span style="font-size:11px;font-weight:bold;margin-right:4px;color:#888">Filter</span>
-    <input id="filterInput" type="text" placeholder="filter results..." style="flex:1;height:24px;font-size:11px;padding:2px;background:var(--input-bg,transparent);border:1px solid var(--border-color,#ccc);border-radius:3px" oninput="filterResults()">
-    <span id="filterCount" style="font-size:10px;color:#888;margin-left:4px;min-width:20px"></span>
-</div>
-<br/>
-<hr class="control-separator"/>
-<p id="results_count" style="display:none">Results Count:<span>0</span></p>
-<button onclick="sortResults('addr')" style="font-size:10px;padding:1px 4px;margin:0 2px">Addr</button>
-<button onclick="sortResults('addrD')" style="font-size:10px;padding:1px 4px;margin:0 2px">Addr↓</button>
-<button onclick="sortResults('val')" style="font-size:10px;padding:1px 4px;margin:0 2px">Val</button>
-<button onclick="sortResults('valD')" style="font-size:10px;padding:1px 4px;margin:0 2px">Val↓</button>
 </div>
 </td>
 <td style="vertical-align:top;">
