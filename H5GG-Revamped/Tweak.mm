@@ -261,8 +261,10 @@ void SetGlobalView(char* dylib, UInt64 GVDataOffset)
 
 FloatMenu* initFloatMenu(UIWindow* win)
 {
-    //创建悬浮菜单, 设置位置=居中  尺寸=380宽x屏幕高(最大400)
-    CGRect MenuRect = CGRectMake(0, 0, 370, 370);
+    //创建自适应尺寸的悬浮菜单并居中
+    CGFloat menuWidth = MIN(450, MAX(280, win.frame.size.width - 24));
+    CGFloat menuHeight = MIN(620, MAX(360, win.frame.size.height * 0.72));
+    CGRect MenuRect = CGRectMake(0, 0, menuWidth, menuHeight);
     MenuRect.origin.x = (win.frame.size.width-MenuRect.size.width)/2;
     MenuRect.origin.y = (win.frame.size.height-MenuRect.size.height)/2;
     
