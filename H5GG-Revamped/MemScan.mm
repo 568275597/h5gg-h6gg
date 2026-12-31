@@ -349,6 +349,71 @@ void JJMemoryEngine::JJScanMemory(AddrRange range, void* target, int type) {
     saveSnapshot();
 }
 
+bool JJMemoryEngine::JJScanUnknownMemory(AddrRange range, int type, size_t maxResults) {
+    if(type <= 0 || type >= JJ_Search_Type_Max || range.end <= range.start || maxResults == 0) return false;
+    lastNumberType = type;
+    regions.clear();
+
+    vm_size_t region_size = 0;
+    vm_address_t region_base = range.start;
+    natural_t depth = 1;
+    size_t stack_size = pthread_get_stacksize_np(pthread_self());
+    uint64_t stack_start = (uint64_t)pthread_get_stackaddr_np(pthread_self());
+    uint64_t stack_end = stack_start + stack_size;
+    while(region_base < range.end) {
+        region_base += region_size;
+        vm_region_submap_info_64 info = {};
+        mach_msg_type_number_t info_cnt = VM_REGION_SUBMAP_INFO_COUNT_64;
+        kern_return_t kr = vm_region_recurse_64(task, &region_base, &region_size,
+                                                &depth, (vm_region_info_t)&info, &info_cnt);
+        if(kr != KERN_SUCCESS) break;
+        if(info.is_submap) {
+            region_size = 0;
+            depth++;
+            continue;
+        }
+        uint64_t region_end = (uint64_t)region_base + region_size;
+        bool isStack = task == mach_task_self() && stack_start < region_end && stack_end > region_base;
+        if((info.protection & VM_PROT_WRITE) && !isStack)
+            regions[region_base] = min<uint64_t>(region_size, (uint64_t)UINT32_MAX + 1);
+    }
+
+    const uint64_t len = JJ_Search_Type_Len[type];
+    uint64_t total = 0;
+    for(const auto& [base, size] : regions) {
+        uint64_t start = max(base, range.start);
+        uint64_t end = min(base + size, range.end);
+        if(end > start && end - start >= len) total += (end - start - len) / len + 1;
+    }
+    if(total == 0) {
+        firstScanDone = true;
+        return false;
+    }
+
+    const uint64_t stride = max<uint64_t>(1, (total + maxResults - 1) / maxResults);
+    uint64_t ordinal = 0;
+    for(const auto& [base, size] : regions) {
+        uint64_t start = max(base, range.start);
+        uint64_t end = min(base + size, range.end);
+        if(end <= start || end - start < len) continue;
+        result_region* out = nullptr;
+        for(uint64_t address = start; address <= end - len; address += len, ordinal++) {
+            if((ordinal % stride) != 0) continue;
+            if(!out) out = new result_region(base, size);
+            out->slides.push_back((uint32_t)(address - base));
+            out->types.push_back((int8_t)type);
+        }
+        if(out) {
+            result->count += out->slides.size();
+            result->regions.push_back(out);
+        }
+    }
+
+    firstScanDone = true;
+    saveSnapshot();
+    return stride > 1;
+}
+
 void JJMemoryEngine::JJScanHexMemory(AddrRange range, const char* hexStr) {
     vector<uint8_t> pattern;
     while(*hexStr) {
@@ -869,3 +934,4 @@ size_t JJMemoryEngine::JJFilterResults(const char* valueStr, int type, int mode)
 
     return kept;
 }
+
